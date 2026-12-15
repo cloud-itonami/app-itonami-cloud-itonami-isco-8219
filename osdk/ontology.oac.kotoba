@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-8219
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.assemblylineschedulinglogisticscoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-8219")
+  (:iri-base "https://itonami.cloud/ns/assembly-line-scheduling-logistics-coordination#")
+
+  (class :assembly-line-scheduling-logistics-coordination/AssemblyCrew
+    (:extends [:kotoba/Resource])
+    (:implements [:assembly-line-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :assembly-line-scheduling-logistics-coordination/entityId)
+    (:required [:assembly-line-scheduling-logistics-coordination/entityId :assembly-line-scheduling-logistics-coordination/crewName :assembly-line-scheduling-logistics-coordination/headcount :assembly-line-scheduling-logistics-coordination/shiftStart :assembly-line-scheduling-logistics-coordination/shiftEnd :assembly-line-scheduling-logistics-coordination/isActive])
+    (:invariant "All actor state transitions must pass through the governor gate before execution; no actor action may bypass an active blocking policy.")
+    (:meaning "governor"))
+
+  (class :assembly-line-scheduling-logistics-coordination/AssemblyTask
+    (:extends [:kotoba/Resource])
+    (:implements [:assembly-line-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :assembly-line-scheduling-logistics-coordination/entityId)
+    (:required [:assembly-line-scheduling-logistics-coordination/entityId :assembly-line-scheduling-logistics-coordination/taskCode :assembly-line-scheduling-logistics-coordination/estimatedDurationMinutes :assembly-line-scheduling-logistics-coordination/hazardLevel :assembly-line-scheduling-logistics-coordination/isCompleted :assembly-line-scheduling-logistics-coordination/completedAt])
+    (:invariant "The actor operates as a langgraph state-graph node; each transition must emit a heartbeat and respect the current governor policy set.")
+    (:meaning "actor"))
+
+  (class :assembly-line-scheduling-logistics-coordination/LogisticsShipment
+    (:extends [:kotoba/Resource])
+    (:implements [:assembly-line-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :assembly-line-scheduling-logistics-coordination/entityId)
+    (:required [:assembly-line-scheduling-logistics-coordination/entityId :assembly-line-scheduling-logistics-coordination/trackingNumber :assembly-line-scheduling-logistics-coordination/originFacility :assembly-line-scheduling-logistics-coordination/destinationLine :assembly-line-scheduling-logistics-coordination/weightKg :assembly-line-scheduling-logistics-coordination/shippedAt :assembly-line-scheduling-logistics-coordination/isDelivered])
+    (:invariant "Logistics shipment recommendations must not conflict with active assembly task schedules or crew shift windows.")
+    (:meaning "advisor"))
+
+  (class :assembly-line-scheduling-logistics-coordination/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:assembly-line-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :assembly-line-scheduling-logistics-coordination/entityId)
+    (:required [:assembly-line-scheduling-logistics-coordination/entityId :assembly-line-scheduling-logistics-coordination/policyName :assembly-line-scheduling-logistics-coordination/policyCategory :assembly-line-scheduling-logistics-coordination/enforcementLevel :assembly-line-scheduling-logistics-coordination/isActive :assembly-line-scheduling-logistics-coordination/lastModifiedAt])
+    (:invariant "Audit entries are append-only and immutable; once recorded, no field may be modified, only new follow-up entries may be added.")
+    (:meaning "audit-ledger"))
+
+  (class :assembly-line-scheduling-logistics-coordination/CoordinationActor
+    (:extends [:kotoba/Resource])
+    (:implements [:assembly-line-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :assembly-line-scheduling-logistics-coordination/entityId)
+    (:required [:assembly-line-scheduling-logistics-coordination/entityId :assembly-line-scheduling-logistics-coordination/actorName :assembly-line-scheduling-logistics-coordination/stateGraphNode :assembly-line-scheduling-logistics-coordination/uptimeSeconds :assembly-line-scheduling-logistics-coordination/lastHeartbeat :assembly-line-scheduling-logistics-coordination/isHealthy])
+    (:invariant "Each crew member must have a verified identity record before being assigned to any assembly task under the governor.")
+    (:meaning "identity"))
+
+  (class :assembly-line-scheduling-logistics-coordination/SafetyAuditEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:assembly-line-scheduling-logistics-coordination/DomainGovernedArtifact])
+    (:primary-key :assembly-line-scheduling-logistics-coordination/entityId)
+    (:required [:assembly-line-scheduling-logistics-coordination/entityId :assembly-line-scheduling-logistics-coordination/auditType :assembly-line-scheduling-logistics-coordination/findingsSummary :assembly-line-scheduling-logistics-coordination/riskScore :assembly-line-scheduling-logistics-coordination/auditedAt :assembly-line-scheduling-logistics-coordination/requiresFollowUp])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit-ledger record documenting a safety inspection or incident review on the assembly line."))
+
+  (relation :assembly-line-scheduling-logistics-coordination/crewAssignedTasks
+    (:from :assembly-line-scheduling-logistics-coordination/AssemblyCrew)
+    (:to :assembly-line-scheduling-logistics-coordination/AssemblyTask)
+    (:foreign-key :assembly-line-scheduling-logistics-coordination/entityId))
+
+  (relation :assembly-line-scheduling-logistics-coordination/taskRequiresShipment
+    (:from :assembly-line-scheduling-logistics-coordination/AssemblyTask)
+    (:to :assembly-line-scheduling-logistics-coordination/LogisticsShipment)
+    (:foreign-key :assembly-line-scheduling-logistics-coordination/entityId))
+
+  (relation :assembly-line-scheduling-logistics-coordination/actorEnforcedByPolicy
+    (:from :assembly-line-scheduling-logistics-coordination/CoordinationActor)
+    (:to :assembly-line-scheduling-logistics-coordination/GovernorPolicy)
+    (:foreign-key :assembly-line-scheduling-logistics-coordination/entityId))
+
+  (relation :assembly-line-scheduling-logistics-coordination/policyCoversAudit
+    (:from :assembly-line-scheduling-logistics-coordination/GovernorPolicy)
+    (:to :assembly-line-scheduling-logistics-coordination/SafetyAuditEntry)
+    (:foreign-key :assembly-line-scheduling-logistics-coordination/entityId))
+
+  (relation :assembly-line-scheduling-logistics-coordination/actorMonitorsCrew
+    (:from :assembly-line-scheduling-logistics-coordination/CoordinationActor)
+    (:to :assembly-line-scheduling-logistics-coordination/AssemblyCrew)
+    (:foreign-key :assembly-line-scheduling-logistics-coordination/entityId))
+
+  (action :assembly-line-scheduling-logistics-coordination/dispatch-assembly-task
+    (:target :assembly-line-scheduling-logistics-coordination/AssemblyTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assign a new assembly task to a crew and set its estimated duration and hazard level."))
+
+  (action :assembly-line-scheduling-logistics-coordination/complete-assembly-task
+    (:target :assembly-line-scheduling-logistics-coordination/AssemblyTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an assembly task as completed and record the completion timestamp."))
+
+  (action :assembly-line-scheduling-logistics-coordination/register-logistics-shipment
+    (:target :assembly-line-scheduling-logistics-coordination/LogisticsShipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new supply-coordination shipment record with origin, destination, and weight details."))
+
+  (action :assembly-line-scheduling-logistics-coordination/enforce-governor-policy
+    (:target :assembly-line-scheduling-logistics-coordination/GovernorPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activate or deactivate a governance policy and set its enforcement level."))
+
+  (action :assembly-line-scheduling-logistics-coordination/record-safety-audit
+    (:target :assembly-line-scheduling-logistics-coordination/SafetyAuditEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a new safety audit entry with findings, risk score, and follow-up status."))
+
+  (action :assembly-line-scheduling-logistics-coordination/restart-coordination-actor
+    (:target :assembly-line-scheduling-logistics-coordination/CoordinationActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Reset the actor's state graph node and uptime counter, triggering a health recheck."))
+
+)
