@@ -1,23 +1,16 @@
-export {
-  completeAssemblyTask,
-  dispatchAssemblyTask,
-  enforceGovernorPolicy,
-  recordSafetyAudit,
-  registerLogisticsShipment,
-  restartCoordinationActor,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AssemblyCrew,
-  AssemblyTask,
-  CoordinationActor,
-  GovernorPolicy,
-  LogisticsShipment,
-  SafetyAuditEntry,
+  RepositoryAnchor,
+  Isco8219ConceptNode,
+  Isco8219CrosswalkEdge,
+  Isco8219Receipt,
+  Isco8219SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
